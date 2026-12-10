@@ -7,6 +7,45 @@ const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../static/index.html'),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
+test('address keyword combines with queue filters and selection uses only matching rows',()=>{
+  const table=setup();
+  table.rows[0].company_address='Quezon City';
+  table.rows[1].company_address='Fairview, Quezon\nCity';
+  table.rows[2].company_address='Lucena, Quezon Province';table.rows[2].status='failed';
+  table.rows[3].company_address='Makati';table.rows[4].company_address=null;
+  table.rows.forEach((row,index)=>row.active_partner=index<2);
+  table.render([],false,true);
+  table.elements.next.fire('click');
+  table.elements['location-filter'].value='  qUeZoN  ';table.elements['location-filter'].fire('input');
+  assert.equal(table.elements.range.textContent,'1–3 of 3');
+  assert.equal(table.elements.rows.children[1].children[1].children[2].textContent,'Address: Fairview, Quezon\nCity');
+  table.elements['status-filter'].value='pending';table.elements['status-filter'].fire('change');
+  table.elements['select-pending'].fire('click');
+  assert.deepEqual([...table.lastValue().selected_ids],['1']);
+  table.elements['status-filter'].value='all';table.elements['status-filter'].fire('change');
+  table.elements['partner-filter'].value='active';table.elements['partner-filter'].fire('change');
+  assert.equal(table.elements.range.textContent,'1–2 of 2');
+  table.elements['location-filter'].value='Quezon City';table.elements['location-filter'].fire('input');
+  table.elements.search.value='Company 1';table.elements.search.fire('input');
+  assert.equal(table.elements.range.textContent,'1–1 of 1');
+  table.elements['location-filter'].value='Cebu';table.elements['location-filter'].fire('input');
+  assert.equal(table.elements.range.textContent,'0 companies');
+});
+
+test('address filter and filtered page survive recreation; clearing location restores other companies',()=>{
+  const table=setup();table.rows.slice(0,15).forEach(row=>row.company_address='Quezon City');table.render();
+  table.elements['location-filter'].value='Quezon';table.elements['location-filter'].fire('input');
+  table.elements['status-filter'].value='pending';table.elements['status-filter'].fire('change');
+  table.elements.next.fire('click');
+  const restored=setup(false,table.storage);restored.rows.slice(0,15).forEach(row=>row.company_address='Quezon City');
+  restored.render(['12']);
+  assert.equal(restored.elements['location-filter'].value,'Quezon');
+  assert.equal(restored.elements.range.textContent,'11–14 of 14');
+  restored.elements['location-filter'].value='';restored.elements['location-filter'].fire('input');
+  assert.equal(restored.elements.range.textContent,'1–10 of 24');
+  assert.equal(restored.elements.selection.textContent,'1 selected');
+});
+
 test('General Masterlist filter excludes active and shared contacts and needs a saved active list',()=>{
   const table=setup();
   table.rows[0].general_masterlist=true;table.rows[0].active_partner=true;

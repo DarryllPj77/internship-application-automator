@@ -549,6 +549,13 @@ API reference: [Brave Web Search](https://api-dashboard.search.brave.com/documen
 
 ### Application status and delivery review
 
+Company Queue includes a **Location / address** keyword filter. Enter `Quezon` to
+show contacts whose saved company address contains that text, ignoring case.
+It combines with company search, status, and partner filters and remembers the
+location in the current browser tab. Matching addresses appear beneath company
+names. Blank addresses do not match a nonempty location filter; clear the location
+field to include them again. Select all pending applies only to filtered matches.
+
 The shared header shows Pending, Drafted, Sent, and Failed totals. **View companies
 by status** opens a numbered table with descriptions and recorded failure reasons.
 For **Failed**, choose a **Failure description**, then tick individual rows or use
