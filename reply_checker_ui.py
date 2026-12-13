@@ -17,18 +17,30 @@ def render_reply_checker(root, store, companies, run_async, *, disabled=False):
         st.error("Cannot read the saved reply history. Restore .local/company-replies.json before checking.")
         return
     candidates = {c.id: c for c in companies if c.status != "pending" and not c.needs_review}
+    sent_ids = [identity for identity, company in candidates.items() if company.status == "sent"]
+    locked = disabled or store.batch_lock.exists()
     if "reply_company_ids" in st.session_state:
         st.session_state.reply_company_ids = [identity for identity in st.session_state.reply_company_ids if identity in candidates]
-    chosen = st.multiselect("Companies to check for replies (up to 25)", list(candidates), key="reply_company_ids",
-        max_selections=25, disabled=disabled,
+    select_col, clear_col = st.columns(2)
+    if select_col.button(f"Select all Sent companies ({len(sent_ids)})", key="reply_select_all_sent", disabled=locked or not sent_ids):
+        st.session_state.reply_company_ids = sent_ids
+    if clear_col.button("Clear selection", key="reply_clear_selection", disabled=locked):
+        st.session_state.reply_company_ids = []
+    chosen = st.multiselect("Companies to check for replies", list(candidates), key="reply_company_ids",
+        disabled=locked,
         format_func=lambda identity: candidates[identity].company_name + " · " + candidates[identity].hr_email)
+    st.caption(f"{len(chosen)} companies selected. Select all includes only Sent companies without unresolved operations. Large checks may take time; Gmail access remains read-only.")
     since = st.date_input("Application sent after", value=datetime.now().date() - timedelta(days=60),
                           max_value=datetime.now().date(), key="reply_since", disabled=disabled)
     st.caption("Choose a date before sending the applications. Up to 5 recent Sent applications per company are matched by thread, date, and the sending account. A recruiter may reply from a different address. Automated replies can also appear; review the message in Gmail.")
     if st.button("Check company replies", type="primary", disabled=disabled or not chosen or store.batch_lock.exists()):
         try:
             with st.spinner("Checking Sent applications and incoming replies…"):
-                result = run_async(check_company_replies(store, GmailMCPClient(), [candidates[i] for i in chosen], since, path))
+                progress = st.progress(0, text="Finding matching Sent applications…")
+                result = run_async(check_company_replies(store, GmailMCPClient(), [candidates[i] for i in chosen], since, path,
+                    lambda done, total: progress.progress(done / total,
+                        text=f"Sent applications checked: {done} / {total}. Reply search follows.")))
+                progress.progress(1.0, text="Reply check complete")
             state = load_replies(path)
             st.success(f"Checked {result['checked']} companies; saved {result['new_replies']} new matching replies. No emails were sent.")
         except Exception as exc:

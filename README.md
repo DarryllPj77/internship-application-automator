@@ -549,7 +549,8 @@ API reference: [Brave Web Search](https://api-dashboard.search.brave.com/documen
 
 ### Company reply checks
 
-Open **10 / Company replies**, choose up to 25 companies, and set **Application
+Open **10 / Company replies**, choose companies or click **Select all Sent companies**,
+and set **Application
 sent after** to a date before those applications. Click **Check company replies**.
 The latest check lists matching responses, sender, reply date, and a Gmail link;
 choose **Saved replies** to revisit earlier detected messages. Checks use up to
@@ -562,6 +563,10 @@ Replies may be automated acknowledgments, rejections, or other responses; detect
 does not imply acceptance or human interest. No match is not proof of no response:
 changed subjects, separate threads, CC-only replies, older applications, or a
 different Gmail account may need manual checking. Incomplete searches are flagged.
+**Select all Sent companies** replaces the current selection with all eligible Sent
+records; it excludes Pending, Drafted, Failed, and unresolved operations. **Clear
+selection** unchecks everything. There is no 25-company limit; large checks run
+sequentially and show Sent-lookup progress before the incoming-reply search.
 This feature makes read-only Gmail requests, never sends or marks mail as read,
 and leaves the four application statuses and delivery reasons unchanged. Only
 headers, check summaries, and Gmail links are stored in ignored

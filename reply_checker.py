@@ -32,8 +32,8 @@ def reply_matches(text, sent):
 
 
 async def check_company_replies(store, client, companies, since, path, progress=lambda *_: None):
-    if not companies or len(companies) > 25 or len({c.id for c in companies}) != len(companies):
-        raise ValueError("Choose 1–25 different companies per reply check")
+    if not companies or len(companies) > 10000 or len({c.id for c in companies}) != len(companies):
+        raise ValueError("Choose 1–10,000 different companies per reply check")
     if any(c.status == "pending" or c.needs_review for c in companies):
         raise ValueError("Choose Sent, Drafted, or Failed companies without unresolved operations")
     path.parent.mkdir(parents=True, exist_ok=True)

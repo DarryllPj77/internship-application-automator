@@ -42,6 +42,37 @@ def fake_client(*, text=None, sent=None):
 
 
 class ReplyCheckerTests(unittest.TestCase):
+    def test_select_all_sent_and_clear_work_beyond_twenty_five_without_checking_automatically(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            store = CompanyStore(root / "companies.json")
+            sent = [Company(company_name=f"Sent {i}", hr_email=f"hr{i}@example.com", status="sent") for i in range(30)]
+            others = [Company(company_name=status, hr_email=f"{status}@example.com", status=status)
+                      for status in ("pending", "drafted", "failed")]
+            others.append(Company(company_name="Unresolved", hr_email="review@example.com", status="sent", needs_review=True))
+            store._write(sent + others)
+            original = store.path.read_bytes()
+            client, connection = fake_client()
+            connection.find_sent.return_value = []
+            script = ("import asyncio\nfrom pathlib import Path\nfrom core import CompanyStore\n"
+                      "from reply_checker_ui import render_reply_checker\n"
+                      f"root=Path({str(root)!r})\nstore=CompanyStore(root/'companies.json')\n"
+                      "render_reply_checker(root, store, store.load(), asyncio.run)")
+            with patch("reply_checker_ui.GmailMCPClient", return_value=client):
+                app = AppTest.from_string(script, default_timeout=30).run()
+                app.multiselect[0].set_value([others[1].id]).run()
+                next(b for b in app.button if b.key == "reply_select_all_sent").click().run()
+                self.assertEqual(app.multiselect[0].value, [company.id for company in sent])
+                connection.find_sent.assert_not_awaited()
+                next(b for b in app.button if b.key == "reply_clear_selection").click().run()
+                self.assertEqual(app.multiselect[0].value, [])
+                next(b for b in app.button if b.key == "reply_select_all_sent").click().run()
+                next(b for b in app.button if b.label == "Check company replies").click().run()
+                self.assertFalse(app.exception)
+                self.assertEqual(connection.find_sent.await_count, 30)
+                self.assertEqual(len(app.dataframe[0].value), 30)
+                self.assertEqual(store.path.read_bytes(), original)
+
     def test_thread_date_sender_recipient_and_subject_are_verified(self):
         sent = sent_message()
         self.assertTrue(reply_matches(incoming(), sent))  # Different recruiter address is allowed.
