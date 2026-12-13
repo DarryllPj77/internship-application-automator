@@ -88,7 +88,7 @@ def update_monitor(path, **changes):
     return state
 
 
-async def selected_notice_ids(connection, sent_matches):
+async def selected_notice_ids(connection, sent_matches, *, query_filter="{from:mailer-daemon from:postmaster}"):
     """Search the selected attempts' date range, splitting full result windows."""
     dates = [mail_date(message.get("date", "")) for messages in sent_matches.values() for message in messages]
     dates = [value for value in dates if value is not None]
@@ -103,7 +103,7 @@ async def selected_notice_ids(connection, sent_matches):
             incomplete = True
             break
         low, high = windows.pop()
-        query = f"{{from:mailer-daemon from:postmaster}} after:{low - 1} before:{high}"
+        query = f"{query_filter} after:{low - 1} before:{high}"
         limit = 500 if high - low <= 1 else 50
         metadata = await connection.read_tool("search_emails", {"query": query, "maxResults": limit})
         requests += 1

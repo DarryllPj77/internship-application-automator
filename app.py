@@ -24,6 +24,7 @@ from active_partners_ui import render_active_partner_source
 from mail_errors import mail_error_message
 from delivery_monitor_ui import render_delivery_monitor
 from status_overview_ui import show_status_overview
+from reply_checker_ui import render_reply_checker
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
@@ -424,6 +425,8 @@ def main():
                     reload_table()
                 except Exception as exc:
                     st.error(f"Import rejected; no rows changed: {exc}")
+    with st.container(key="view_replies"):
+        render_reply_checker(ROOT, STORE, companies, async_run, disabled=job_running)
     with st.container(key="view_recovery"):
         review_rows = [c for c in companies if c.needs_review]
         if not review_rows:

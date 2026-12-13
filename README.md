@@ -547,6 +547,26 @@ The key is read on rerun and never displayed. Search-link generation works witho
 it. No provider account, paid plan, or API key is created automatically.
 API reference: [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search).
 
+### Company reply checks
+
+Open **10 / Company replies**, choose up to 25 companies, and set **Application
+sent after** to a date before those applications. Click **Check company replies**.
+The latest check lists matching responses, sender, reply date, and a Gmail link;
+choose **Saved replies** to revisit earlier detected messages. Checks use up to
+five recent matching Sent applications per contact and search incoming messages
+across their date range, matching the thread, reply date, subject, and the actual
+sending account. Replies from a different recruiter address can match the same
+thread. Delivery notices and your outgoing messages are excluded.
+
+Replies may be automated acknowledgments, rejections, or other responses; detection
+does not imply acceptance or human interest. No match is not proof of no response:
+changed subjects, separate threads, CC-only replies, older applications, or a
+different Gmail account may need manual checking. Incomplete searches are flagged.
+This feature makes read-only Gmail requests, never sends or marks mail as read,
+and leaves the four application statuses and delivery reasons unchanged. Only
+headers, check summaries, and Gmail links are stored in ignored
+`.local/company-replies.json`; full reply bodies are not saved.
+
 ### Application status and delivery review
 
 Company Queue includes a **Location / address** keyword filter. Enter `Quezon` to

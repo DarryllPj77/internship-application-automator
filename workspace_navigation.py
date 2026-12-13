@@ -11,8 +11,9 @@ SECTIONS = {
     "skills": "07 / Queue skills",
     "compose": "08 / Compose & preview",
     "checker": "09 / Check sent drafts",
-    "recovery": "10 / Review failed operations",
-    "batch": "11 / Batch activity",
+    "replies": "10 / Company replies",
+    "recovery": "11 / Review failed operations",
+    "batch": "12 / Batch activity",
 }
 
 
